@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep assessment questions, placement logic and lesson content in `src/lib/learning.ts` so the educational content can grow independently of presentation.
+- Question administration uses authenticated server functions plus protected admin-role row policies; no account can assign itself editor privileges.
