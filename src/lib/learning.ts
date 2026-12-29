@@ -1,12 +1,15 @@
+// CONTENT GUIDE: question examples, placement rules, learning paths, then lessons.
+// Live assessment questions come from the online question studio, not this array.
 export type Level = "Foundations" | "Systems" | "Advanced";
 export type Question = {
   id: string;
   prompt: string;
   options: string[];
-  correct: number;
+  correct: number; // Answer position: 0 = A, 1 = B, 2 = C, 3 = D.
   group: "basic" | "deeper";
   explanation: string;
 };
+// Starter examples used by the placement tests. Edit live questions in /questions.
 export const questions: Question[] = [
   {
     id: "1",
@@ -116,16 +119,22 @@ export const questions: Question[] = [
   },
 ];
 export function placement(bank: Question[], answers: Record<string, number>): Level {
-  const passed = (group: Question["group"]) => {
-    const subset = bank.filter((q) => q.group === group);
-    return (
-      subset.length > 0 &&
-      subset.filter((q) => answers[q.id] === q.correct).length / subset.length >= 0.75
-    );
-  };
-  if (!passed("basic")) return "Foundations";
-  return passed("deeper") ? "Advanced" : "Systems";
+  // Pass each group with at least 75% correct. An empty group is not a pass.
+  function passedGroup(group: Question["group"]): boolean {
+    const groupQuestions = bank.filter((question) => question.group === group);
+    if (groupQuestions.length === 0) return false;
+
+    const correctAnswers = groupQuestions.filter(
+      (question) => answers[question.id] === question.correct,
+    ).length;
+    return correctAnswers / groupQuestions.length >= 0.75;
+  }
+
+  if (!passedGroup("basic")) return "Foundations";
+  if (!passedGroup("deeper")) return "Systems";
+  return "Advanced";
 }
+// The cards shown on the home page and lesson library.
 export const paths = [
   {
     level: "Foundations" as Level,
@@ -161,6 +170,8 @@ export const paths = [
     theme: "advanced",
   },
 ];
+// To add a lesson, copy one object below and give it a unique id.
+// Use an existing level so the lesson appears in the matching learning path.
 export const lessons = [
   {
     id: "understanding-waste",
@@ -226,6 +237,7 @@ export const lessons = [
     task: "Design a one-week campus waste-prevention experiment. Set a baseline, a measurable goal and a way to collect feedback.",
   },
 ];
+// Shared page titles and descriptions. Each page supplies its own wording.
 export function metadata(title: string, description: string) {
   return {
     meta: [

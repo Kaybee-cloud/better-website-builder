@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project architecture
+- Prefer descriptive names, straightforward functions and focused comments over clever abstractions so the owner can extend the code.
 - Keep assessment questions, placement logic and lesson content in `src/lib/learning.ts` so the educational content can grow independently of presentation.
 - Question administration uses authenticated server functions plus protected admin-role row policies; no account can assign itself editor privileges.

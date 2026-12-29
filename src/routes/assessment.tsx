@@ -21,10 +21,33 @@ export const Route = createFileRoute("/assessment")({
 });
 function Assessment() {
   const questions = Route.useLoaderData();
+  // State is the information that changes while a student answers questions.
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [done, setDone] = useState(false);
-  const q = questions[index];
+  const currentQuestion = questions[index];
+  const isLastQuestion = index === questions.length - 1;
+
+  function selectAnswer(answerIndex: number) {
+    if (!currentQuestion) return;
+    setAnswers({ ...answers, [currentQuestion.id]: answerIndex });
+  }
+
+  function nextQuestion() {
+    if (isLastQuestion) {
+      setDone(true);
+    } else {
+      setIndex(index + 1);
+    }
+  }
+
+  function restartAssessment() {
+    setDone(false);
+    setIndex(0);
+    setAnswers({});
+  }
+
+  // Show the result and explanations once the final answer is submitted.
   if (done) {
     const level = placement(questions, answers);
     const score = questions.filter((item) => answers[item.id] === item.correct).length;
@@ -56,11 +79,7 @@ function Assessment() {
           ))}
         <button
           className="text-link"
-          onClick={() => {
-            setDone(false);
-            setIndex(0);
-            setAnswers({});
-          }}
+          onClick={restartAssessment}
         >
           Retake the level check
         </button>
@@ -70,7 +89,7 @@ function Assessment() {
       </main>
     );
   }
-  if (!q)
+  if (!currentQuestion)
     return (
       <main className="narrow-page">
         <h1>New questions are on their way.</h1>
@@ -95,21 +114,21 @@ function Assessment() {
       </div>
       <section className="quiz-card">
         <span className="level-label">
-          {q.group === "basic" ? "THE ESSENTIALS" : "THE BIGGER PICTURE"}
+          {currentQuestion.group === "basic" ? "THE ESSENTIALS" : "THE BIGGER PICTURE"}
         </span>
-        <h2>{q.prompt}</h2>
+        <h2>{currentQuestion.prompt}</h2>
         <div className="quiz-options" role="radiogroup" aria-label="Answer options">
-          {q.options.map((option, i) => (
+          {currentQuestion.options.map((option, answerIndex) => (
             <button
               role="radio"
-              aria-checked={answers[q.id] === i}
-              className={answers[q.id] === i ? "quiz-option selected" : "quiz-option"}
+              aria-checked={answers[currentQuestion.id] === answerIndex}
+              className={answers[currentQuestion.id] === answerIndex ? "quiz-option selected" : "quiz-option"}
               key={option}
-              onClick={() => setAnswers({ ...answers, [q.id]: i })}
+              onClick={() => selectAnswer(answerIndex)}
             >
-              <span className="option-letter">{String.fromCharCode(65 + i)}</span>
+              <span className="option-letter">{String.fromCharCode(65 + answerIndex)}</span>
               {option}
-              {answers[q.id] === i && <Check size={18} />}
+              {answers[currentQuestion.id] === answerIndex && <Check size={18} />}
             </button>
           ))}
         </div>
@@ -119,10 +138,10 @@ function Assessment() {
           </button>
           <button
             className="button"
-            disabled={answers[q.id] === undefined}
-            onClick={() => (index === questions.length - 1 ? setDone(true) : setIndex(index + 1))}
+            disabled={answers[currentQuestion.id] === undefined}
+            onClick={nextQuestion}
           >
-            {index === questions.length - 1 ? "See my learning path" : "Next question"}{" "}
+            {isLastQuestion ? "See my learning path" : "Next question"}{" "}
             <ArrowRight size={16} />
           </button>
         </div>
